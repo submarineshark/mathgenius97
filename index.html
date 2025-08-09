@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Multiplication Tables Quiz Blitz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f3f3f3;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #333;
+    }
+    #quiz-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 400px;
+        margin: auto;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    input {
+        padding: 10px;
+        font-size: 16px;
+        width: 100px;
+        text-align: center;
+    }
+    button {
+        padding: 10px 20px;
+        margin-top: 10px;
+        font-size: 16px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+    }
+    #result {
+        margin-top: 15px;
+        font-size: 18px;
+    }
+    #timer {
+        font-weight: bold;
+        color: red;
+    }
+    .score-board {
+        margin-top: 10px;
+        font-size: 16px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Multiplication Tables Quiz Blitz</h1>
+<div id="quiz-box">
+    <p>Time left: <span id="timer">30</span> seconds</p>
+    <p id="question"></p>
+    <input type="number" id="answer" placeholder="Your answer">
+    <br>
+    <button onclick="checkAnswer()">Submit</button>
+    <p id="result"></p>
+    <div class="score-board">
+        Score: <span id="score">0</span> |
+        High Score: <span id="highScore">0</span>
+    </div>
+</div>
+
+<script>
+let num1, num2;
+let score = 0;
+let highScore = localStorage.getItem("highScore") ? parseInt(localStorage.getItem("highScore")) : 0;
+let timeLeft = 30;
+let timerId;
+
+document.getElementById("highScore").textContent = highScore;
+
+function newQuestion() {
+    num1 = Math.floor(Math.random() * 12) + 1;
+    num2 = Math.floor(Math.random() * 12) + 1;
+    document.getElementById("question").textContent = `What is ${num1} × ${num2}?`;
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+}
+
+function checkAnswer() {
+    let userAns = parseInt(document.getElementById("answer").value);
+    let correctAns = num1 * num2;
+    if (userAns === correctAns) {
+        document.getElementById("result").textContent = "✅ Correct!";
+        score++;
+    } else {
+        document.getElementById("result").textContent = `❌ Wrong! The correct answer was ${correctAns}.`;
+    }
+    document.getElementById("score").textContent = score;
+    newQuestion();
+}
+
+function countdown() {
+    timeLeft--;
+    document.getElementById("timer").textContent = timeLeft;
+    if (timeLeft <= 0) {
+        clearInterval(timerId);
+        endGame();
+    }
+}
+
+function endGame() {
+    document.getElementById("question").textContent = "⏳ Time's up!";
+    document.getElementById("result").textContent = `Final Score: ${score}`;
+    document.getElementById("answer").disabled = true;
+
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("highScore", highScore);
+        document.getElementById("highScore").textContent = highScore;
+        document.getElementById("result").textContent += " 🎉 New High Score!";
+    }
+}
+
+function startGame() {
+    score = 0;
+    timeLeft = 30;
+    document.getElementById("score").textContent = score;
+    document.getElementById("timer").textContent = timeLeft;
+    document.getElementById("answer").disabled = false;
+    document.getElementById("result").textContent = "";
+    newQuestion();
+    clearInterval(timerId);
+    timerId = setInterval(countdown, 1000);
+}
+
+startGame();
+</script>
+
+</body>
+</html>
